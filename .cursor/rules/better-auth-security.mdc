@@ -1,0 +1,152 @@
+---
+description: Use Better Auth (@thallesp/nestjs-better-auth) for securing API routes
+alwaysApply: true
+---
+
+# Better Auth Security Standards
+
+Always use Better Auth (`@thallesp/nestjs-better-auth`) for securing API routes.
+
+**Global Protection**: The `AuthGuard` is registered globally by default. All routes are protected unless explicitly marked with `@AllowAnonymous()` or `@OptionalAuth()`.
+
+## Route Protection
+
+Routes are protected by default. Access session data with `@Session()` decorator:
+
+```typescript
+import { Controller, Get } from '@nestjs/common';
+import { Session, UserSession } from '@thallesp/nestjs-better-auth';
+
+@Controller('users')
+export class UserController {
+  // ✅ GOOD - Protected by default, access session
+  @Get('me')
+  async getProfile(@Session() session: UserSession) {
+    return session;
+  }
+
+  // ✅ GOOD - Access user from session
+  @Get('profile')
+  async getUserProfile(@Session() session: UserSession) {
+    return this.userService.findById(session.user.id);
+  }
+}
+```
+
+## Public Routes
+
+Use `@AllowAnonymous()` for public routes:
+
+```typescript
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
+
+@Controller('health')
+export class HealthController {
+  // ✅ GOOD - Explicitly public
+  @Get()
+  @AllowAnonymous()
+  async healthCheck() {
+    return { status: 'ok' };
+  }
+}
+```
+
+## Optional Authentication
+
+Use `@OptionalAuth()` when authentication is optional:
+
+```typescript
+import { OptionalAuth, Session, UserSession } from '@thallesp/nestjs-better-auth';
+
+@Controller('posts')
+export class PostsController {
+  // ✅ GOOD - Works with or without auth
+  @Get()
+  @OptionalAuth()
+  async getPosts(@Session() session?: UserSession) {
+    if (session) {
+      return this.postsService.getPersonalizedPosts(session.user.id);
+    }
+    return this.postsService.getPublicPosts();
+  }
+}
+```
+
+## Role-Based Authorization
+
+Use `@Roles()` decorator for role-based access control:
+
+```typescript
+import { Roles } from '@thallesp/nestjs-better-auth';
+
+@Controller('admin')
+export class AdminController {
+  // ❌ BAD - Manual role checking
+  @Get('users')
+  async getUsers(@Session() session: UserSession) {
+    if (session.user.role !== 'admin') {
+      throw new ForbiddenException();
+    }
+    return this.userService.findAll();
+  }
+
+  // ✅ GOOD - Declarative role guard
+  @Get('users')
+  @Roles(['admin'])
+  async getUsers() {
+    return this.userService.findAll();
+  }
+}
+```
+
+## Controller-Level Decorators
+
+Apply decorators at controller level for all routes:
+
+```typescript
+import { AllowAnonymous, Roles } from '@thallesp/nestjs-better-auth';
+
+// ✅ GOOD - All routes public
+@Controller('public')
+@AllowAnonymous()
+export class PublicController {
+  @Get('posts')
+  getPosts() {
+    return this.postsService.findAll();
+  }
+}
+
+// ✅ GOOD - All routes require admin role
+@Controller('admin')
+@Roles(['admin'])
+export class AdminController {
+  @Get('dashboard')
+  getDashboard() {
+    return this.adminService.getDashboard();
+  }
+}
+```
+
+## Using AuthService
+
+Inject `AuthService` to access Better Auth API:
+
+```typescript
+import { AuthService } from '@thallesp/nestjs-better-auth';
+import { fromNodeHeaders } from 'better-auth/node';
+import type { Request } from 'express';
+
+@Controller('accounts')
+export class AccountsController {
+  constructor(private authService: AuthService<typeof auth>) {}
+
+  // ✅ GOOD - Use AuthService API
+  @Get()
+  async getAccounts(@Request() req: Request) {
+    const accounts = await this.authService.api.listUserAccounts({
+      headers: fromNodeHeaders(req.headers),
+    });
+    return { accounts };
+  }
+}
+```
