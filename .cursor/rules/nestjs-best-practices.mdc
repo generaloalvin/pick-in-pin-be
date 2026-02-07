@@ -1,0 +1,119 @@
+---
+description: NestJS best practices and Swagger API documentation standards
+globs: **/*.ts
+alwaysApply: false
+---
+
+# NestJS Best Practices
+
+## Module Structure
+
+- Follow feature-based module organization
+- Keep modules focused on a single domain
+- Use barrel exports (`index.ts`) for clean imports
+
+## Dependency Injection
+
+```typescript
+// ✅ GOOD - Constructor injection
+@Injectable()
+export class UserService {
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly logger: Logger,
+  ) {}
+}
+
+// ❌ BAD - Property injection or manual instantiation
+@Injectable()
+export class UserService {
+  private userRepository = new UserRepository();
+}
+```
+
+## Controller Best Practices
+
+```typescript
+// ✅ GOOD - Proper decorators, DTOs, and Swagger docs
+@ApiTags('users')
+@Controller('users')
+export class UserController {
+  constructor(private readonly userService: UserService) {}
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get user by ID' })
+  @ApiParam({ name: 'id', type: 'string', description: 'User ID' })
+  @ApiResponse({ status: 200, description: 'User found', type: UserDto })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async findOne(@Param('id') id: string): Promise<UserDto> {
+    return this.userService.findOne(id);
+  }
+}
+```
+
+## Swagger Documentation Requirements
+
+### All Endpoints Must Have:
+
+1. **@ApiOperation** - Describes what the endpoint does
+2. **@ApiResponse** - Documents all possible responses (200, 400, 404, etc.)
+3. **@ApiTags** - Groups endpoints by feature/resource
+4. **@ApiParam** / **@ApiQuery** / **@ApiBody** - Documents all inputs
+
+### DTOs Must Be Documented:
+
+```typescript
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsEmail } from 'class-validator';
+
+export class CreateUserDto {
+  @ApiProperty({ description: 'User full name', example: 'John Doe' })
+  @IsString()
+  name: string;
+
+  @ApiProperty({ description: 'User email address', example: 'john@example.com' })
+  @IsEmail()
+  email: string;
+}
+```
+
+## Exception Handling
+
+```typescript
+// ✅ GOOD - Use built-in HTTP exceptions
+if (!user) {
+  throw new NotFoundException(`User with ID ${id} not found`);
+}
+
+// ❌ BAD - Generic errors
+if (!user) {
+  throw new Error('Not found');
+}
+```
+
+## Validation
+
+- Use `class-validator` decorators on DTOs
+- Enable global validation pipe in `main.ts`:
+
+```typescript
+app.useGlobalPipes(new ValidationPipe({
+  whitelist: true,
+  forbidNonWhitelisted: true,
+  transform: true,
+}));
+```
+
+## Async/Await
+
+```typescript
+// ✅ GOOD - Properly handle async operations
+async findOne(id: string): Promise<User> {
+  return await this.userRepository.findById(id);
+}
+
+// ❌ BAD - Missing await or Promise return type
+findOne(id: string) {
+  return this.userRepository.findById(id);
+}
+```
