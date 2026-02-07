@@ -12,6 +12,28 @@ alwaysApply: false
 - Keep modules focused on a single domain
 - Use barrel exports (`index.ts`) for clean imports
 
+## API Routing Convention
+
+**All API routes MUST start with `/api/v1` prefix.**
+
+Set the global prefix in `main.ts`:
+
+```typescript
+app.setGlobalPrefix('api/v1');
+```
+
+Then controllers should only specify the resource name:
+
+```typescript
+// ✅ GOOD - Results in /api/v1/users
+@Controller('users')
+export class UserController {}
+
+// ❌ BAD - Don't include the prefix in controller
+@Controller('api/v1/users')
+export class UserController {}
+```
+
 ## Dependency Injection
 
 ```typescript
