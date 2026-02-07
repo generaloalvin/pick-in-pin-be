@@ -18,6 +18,8 @@ services:
       - DATABASE_USER=postgres
       - DATABASE_PASSWORD=postgres
       - DATABASE_NAME=pick_on_pin
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-test-secret}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
     depends_on:
       postgres:
         condition: service_healthy
