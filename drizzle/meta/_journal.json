@@ -8,6 +8,13 @@
       "when": 1770440688125,
       "tag": "0000_dashing_omega_sentinel",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1770442064397,
+      "tag": "0001_lumpy_husk",
+      "breakpoints": true
     }
   ]
 }
