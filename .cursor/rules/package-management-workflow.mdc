@@ -1,0 +1,56 @@
+---
+description: Package management and Docker container workflow standards
+alwaysApply: true
+---
+
+# Package Management Workflow
+
+## Always Use Yarn
+
+Use `yarn` for all package management operations:
+
+```bash
+# ✅ GOOD
+yarn add express
+yarn add -D typescript
+yarn install
+
+# ❌ BAD
+npm install express
+npm i -D typescript
+npm install
+```
+
+## Docker Container Management After Package Changes
+
+When installing or updating packages, **always check if Docker containers are running** and rebuild if necessary:
+
+### Workflow
+
+1. Install package with yarn
+2. Check if Docker containers are running
+3. If running: restart and rebuild the container
+4. If not running: proceed without Docker operations
+
+### Example
+
+```bash
+# Install package
+yarn add express
+
+# Check if containers are running
+docker ps
+
+# If containers are running, rebuild and restart
+docker-compose down
+docker-compose up --build -d
+
+# If no containers running, you're done
+```
+
+## Why This Matters
+
+Package changes (especially adding dependencies) may require:
+- Rebuilding the Docker image to include new `node_modules`
+- Restarting the container to pick up new environment or configurations
+- Ensuring the containerized app has access to newly installed packages

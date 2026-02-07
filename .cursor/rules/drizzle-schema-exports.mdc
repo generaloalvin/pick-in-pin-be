@@ -1,0 +1,55 @@
+---
+description: Ensure drizzle schemas are exported from src/schema.ts
+alwaysApply: true
+---
+
+# Drizzle Schema Export Convention
+
+When creating or modifying drizzle schemas in `*.schema.ts` files, **always** add the exported tables to `src/schema.ts`.
+
+## Pattern
+
+1. Define schemas in feature-specific files: `src/[feature]/[feature].schema.ts`
+2. Export tables and relations from the schema file
+3. Import and add them to `src/schema.ts`
+
+## Example
+
+### Bad ❌
+
+Creating `src/vehicle/vehicle.schema.ts` but forgetting to update `src/schema.ts`:
+
+```typescript
+// src/vehicle/vehicle.schema.ts
+export const vehicle = pgTable('vehicle', {
+  id: text('id').primaryKey(),
+  // ...
+});
+```
+
+### Good ✅
+
+Creating the schema AND updating the central export:
+
+```typescript
+// src/vehicle/vehicle.schema.ts
+export const vehicle = pgTable('vehicle', {
+  id: text('id').primaryKey(),
+  // ...
+});
+
+// src/schema.ts
+import { vehicle } from './vehicle/vehicle.schema';
+
+export const schema = {
+  user,
+  session,
+  account,
+  verification,
+  vehicle, // ✅ Added
+};
+```
+
+## Why This Matters
+
+The `src/schema.ts` file is used by Drizzle migrations and potentially other database tooling. Missing exports will cause schemas to be ignored during migrations.

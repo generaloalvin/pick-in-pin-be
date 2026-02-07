@@ -5,6 +5,7 @@ import { schema } from './schema';
 import { DrizzlePGConfig, DrizzlePGModule } from '@knaadh/nestjs-drizzle-pg';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { auth } from './auth';
+import { VehicleModule } from './vehicle/vehicle.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { auth } from './auth';
       },
     }),
     UserModule,
+    VehicleModule,
   ],
 })
 export class AppModule {}
