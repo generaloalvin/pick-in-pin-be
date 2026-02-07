@@ -11,6 +11,8 @@ services:
     volumes:
       - ./src:/app/src
       - ./test:/app/test
+      - ./drizzle:/app/drizzle
+      - ./drizzle.config.ts:/app/drizzle.config.ts
     environment:
       - NODE_ENV=development
       - DATABASE_HOST=postgres
