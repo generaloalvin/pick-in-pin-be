@@ -7,6 +7,9 @@
 # Stage 1: Dependencies
 FROM node:24-alpine AS base
 
+# Install build dependencies for native modules (better-sqlite3)
+RUN apk add --no-cache python3 make g++
+
 # Set working directory
 WORKDIR /app
 
@@ -17,7 +20,7 @@ COPY package.json yarn.lock ./
 FROM base AS development
 
 # Install all dependencies (including devDependencies)
-RUN yarn install --frozen-lockfile
+RUN yarn install
 
 # Copy source code
 COPY . .
@@ -45,6 +48,9 @@ RUN yarn build
 
 # Stage 4: Production
 FROM node:24-alpine AS production
+
+# Install build dependencies for native modules (better-sqlite3)
+RUN apk add --no-cache python3 make g++
 
 # Set working directory
 WORKDIR /app

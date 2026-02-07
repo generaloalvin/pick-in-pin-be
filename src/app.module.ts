@@ -1,10 +1,35 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UserModule } from './user/user.module';
+import { schema } from './schema';
+import { DrizzlePGConfig, DrizzlePGModule } from '@knaadh/nestjs-drizzle-pg';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    DrizzlePGModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      tag: 'DB',
+      useFactory: (configService: ConfigService): DrizzlePGConfig => {
+        const databaseUser = configService.get<string>('DATABASE_USER') ?? '';
+        const databasePassword = configService.get<string>('DATABASE_PASSWORD') ?? '';
+        const databaseHost = configService.get<string>('DATABASE_HOST') ?? '';
+        const databasePort = configService.get<string>('DATABASE_PORT') ?? '';
+        const databaseName = configService.get<string>('DATABASE_NAME') ?? '';
+        const databaseUrl = `postgresql://${databaseUser}:${databasePassword}@${databaseHost}:${databasePort}/${databaseName}`;
+        return {
+          pg: {
+            connection: 'client', 
+            config: { connectionString: databaseUrl },
+          },
+          config: { schema: { ...schema } },
+        };
+      },  
+    }),
+    UserModule,
+  ],
 })
-export class AppModule {}
+export class AppModule { }

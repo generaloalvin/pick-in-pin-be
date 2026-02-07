@@ -11,7 +11,6 @@ services:
     volumes:
       - ./src:/app/src
       - ./test:/app/test
-      - /app/node_modules
     environment:
       - NODE_ENV=development
       - DATABASE_HOST=postgres
