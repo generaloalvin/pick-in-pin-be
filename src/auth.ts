@@ -3,6 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { schema } from './schema';
+import { phoneNumber } from 'better-auth/plugins';
 
 const DATABASE_HOST = process.env.DATABASE_HOST || 'localhost';
 const DATABASE_PORT = process.env.DATABASE_PORT || '5432';
@@ -27,4 +28,16 @@ export const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  plugins: [
+    phoneNumber({
+      sendOTP: ({ phoneNumber, code }, ctx) => {
+        //TODO: Implement sending OTP code via SMS
+      },
+      signUpOnVerification: {
+        getTempEmail(phoneNumber) {
+            return `${phoneNumber}@temp.com`;
+        },
+      },
+    }),
+  ],
 });
